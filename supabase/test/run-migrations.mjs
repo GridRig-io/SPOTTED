@@ -363,6 +363,21 @@ await test("strict policy: late cancellation keeps the payment", async () => {
     const poor = cards.find((c) => c.property_slug === "gwarinpa-budget-room");
     assert.equal(poor.amenities.wifi.state, "paid"); assert.ok(!poor.included_keys.includes("wifi"));
   });
+  await test("0010: samples are flagged, cannot be booked, and hide once 5 real places show", async () => {
+    const cards = (await db2.query(`select * from search_rooms(p_limit => 60)`)).rows;
+    assert.ok(cards.every((c) => c.is_demo === true));
+    const [{ id: guest }] = (await db2.query(`insert into auth.users (email) values ('demo-guest@x.ng') returning id`)).rows;
+    await db2.exec(`create or replace function auth.uid() returns uuid language sql stable as $$ select '${guest}'::uuid $$`);
+    let err; try { await db2.query(`select create_booking($1, current_date + 10, current_date + 12, 1)`, [cards[0].room_id]); } catch (e) { err = e; }
+    assert.match(err?.message ?? "", /sample listing/);
+    const [{ id: area2 }] = (await db2.query(`select id from areas where slug = 'jahi'`)).rows;
+    for (let i = 1; i <= 4; i++) await db2.query(`insert into properties (area_id, name, slug, status) values ($1, $2, $3, 'unclaimed')`, [area2, `Real ${i}`, `real-${i}`]);
+    assert.equal((await db2.query(`select count(*)::int n from search_rooms(p_limit => 60)`)).rows[0].n, 12);
+    await db2.query(`insert into properties (area_id, name, slug, status) values ($1, 'Real 5', 'real-5', 'unclaimed')`, [area2]);
+    assert.equal((await db2.query(`select count(*)::int n from search_rooms(p_limit => 60)`)).rows[0].n, 0);
+    const un = (await db2.query(`select slug, is_demo from v_unclaimed_places`)).rows;
+    assert.equal(un.length, 5); assert.ok(un.every((u) => u.is_demo === false));
+  });
 }
 
 await test("0008: videos count toward the 5, and 'Not disclosed yet' counts as an answer", async () => {

@@ -65,7 +65,7 @@ async function PlaceContent({ params, searchParams }: { params: PageProps<"/plac
     return (
       <div className="container section stack gap-6" style={{ maxWidth: 760 }}>
         <Link href="/search" className="row gap-1 muted small"><Icon name="chevron-left" size={16} /> Back to search</Link>
-        <span className="badge badge-warn" style={{ alignSelf: "flex-start" }}>Not claimed yet</span>
+        <span className="row gap-2"><span className="badge badge-warn">Not claimed yet</span>{property.is_demo ? <span className="badge">Sample</span> : null}</span>
         <h1>{property.name}</h1>
         <p className="muted">{PROPERTY_KIND_LABEL[property.kind]} · {property.area?.name}{property.area_hint ? ` · ${property.area_hint}` : ""}</p>
         <div className="notice">Nobody has claimed this place on Spotted, so we have no verified photos or amenities and it cannot be booked here. If you own or manage it, claim it and guests can start booking.</div>
@@ -83,6 +83,7 @@ async function PlaceContent({ params, searchParams }: { params: PageProps<"/plac
 
   return (
     <div className="container section stack gap-6 place">
+      {property.is_demo ? <p className="notice" role="note"><b>Sample listing.</b> This place is an example Spotted made to show how the site works. It cannot be booked.</p> : null}
       <div className="stack gap-2">
         <Link href={`/search?state=${property.area?.state?.slug ?? ""}`} className="row gap-1 muted small"><Icon name="chevron-left" size={16} /> Back to {stateName ?? "search"}</Link>
         <div className="row between wrap gap-3" style={{ alignItems: "flex-end" }}>
@@ -90,7 +91,7 @@ async function PlaceContent({ params, searchParams }: { params: PageProps<"/plac
             <h1>{property.name}</h1>
             <p className="muted small place-meta">
               <span>{PROPERTY_KIND_LABEL[property.kind]}</span>
-              {property.rating_count > 0 ? <span className="row gap-1 bold" style={{ color: "var(--c-ink)" }}><Icon name="star" size={14} fill="var(--c-gold)" color="var(--c-gold)" /> {Number(property.rating_avg).toFixed(1)} ({property.rating_count})</span> : <span className="badge">New</span>}
+              {property.is_demo ? <span className="badge badge-warn">Sample listing</span> : property.rating_count > 0 ? <span className="row gap-1 bold" style={{ color: "var(--c-ink)" }}><Icon name="star" size={14} fill="var(--c-gold)" color="var(--c-gold)" /> {Number(property.rating_avg).toFixed(1)} ({property.rating_count})</span> : <span className="badge">New</span>}
               <span className="row gap-1 place-where"><Icon name="map-pin" size={14} /> {where}{stateName ? ` · ${stateName}` : ""}</span>
             </p>
           </div>
@@ -175,8 +176,15 @@ async function PlaceContent({ params, searchParams }: { params: PageProps<"/plac
         </div>
 
         <aside className="sticky-box">
-          <BookingBox roomId={room.room_id} price={room.price_per_night} cleaningFee={room.cleaning_fee} maxGuests={room.max_guests} minNights={room.min_nights} maxNights={room.max_nights}
-            blocked={blocked} policy={property.cancellation_policy ?? "moderate"} initialIn={one("in")} initialOut={one("out")} initialGuests={Number(one("guests")) || undefined} />
+          {property.is_demo ? (
+            <div className="card pad stack gap-3 booking-box" role="note">
+              <span className="badge badge-warn" style={{ alignSelf: "flex-start" }}>Sample listing</span>
+              <h3>Not bookable</h3>
+              <p className="small muted">Spotted made this place up to show how listings look: the photos, amenities and prices are examples. Real places sit at the top of search.</p>
+              <Link href={`/search?state=${property.area?.state?.slug ?? ""}`} className="btn btn-quiet btn-sm">See real places</Link>
+            </div>
+          ) : <BookingBox roomId={room.room_id} price={room.price_per_night} cleaningFee={room.cleaning_fee} maxGuests={room.max_guests} minNights={room.min_nights} maxNights={room.max_nights}
+            blocked={blocked} policy={property.cancellation_policy ?? "moderate"} initialIn={one("in")} initialOut={one("out")} initialGuests={Number(one("guests")) || undefined} />}
         </aside>
       </div>
     </div>

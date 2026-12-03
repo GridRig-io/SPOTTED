@@ -43,6 +43,8 @@ export interface RoomCard {
   photos: Photo[];
   included_keys: string[];
   amenities: AmenityMap;
+  /** A sample listing Spotted made to show how the site works. Not bookable. */
+  is_demo?: boolean;
 }
 
 export interface Area { id: number; slug: string; name: string; lat: number; lng: number; state_id: number }
@@ -50,7 +52,7 @@ export interface Area { id: number; slug: string; name: string; lat: number; lng
 /** A Nigerian state Spotted lists places in. Search covers one state at a time. */
 export interface State { id: number; slug: string; name: string; short_name: string; city: string; lat: number; lng: number; sort: number }
 
-export interface UnclaimedPlace { id: string; name: string; slug: string; kind: PropertyKind; area_hint: string | null; lat: number | null; lng: number | null; area_slug: string; area_name: string; state_slug: string }
+export interface UnclaimedPlace { id: string; name: string; slug: string; kind: PropertyKind; area_hint: string | null; lat: number | null; lng: number | null; area_slug: string; area_name: string; state_slug: string; is_demo?: boolean }
 
 export interface Quote {
   room_id: string; check_in: string; check_out: string; nights: number; guests: number;
@@ -88,6 +90,8 @@ export interface PropertyDetail {
   area_hint: string | null; lat: number | null; lng: number | null; status: PropertyStatus;
   check_in_from: string; check_out_by: string; rating_avg: number; rating_count: number; subdomain: string | null;
   cancellation_policy: CancellationPolicy;
+  /** A sample listing Spotted made to show how the site works. Not bookable. */
+  is_demo?: boolean;
   area: { name: string; slug: string; state: { slug: string; short_name: string } | null } | null;
 }
 

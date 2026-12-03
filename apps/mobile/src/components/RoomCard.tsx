@@ -20,11 +20,12 @@ export function RoomCard({ card, params }: { card: RoomCardT; params?: Record<st
         </Pressable>
         <View style={styles.save}><SaveButton propertyId={card.property_id} /></View>
         {card.photo_count > 1 ? <View style={styles.count}><Text v="caption" color={colors.cream}>{card.photo_count} photos</Text></View> : null}
+        {card.is_demo ? <View style={styles.sample}><Badge label="Sample listing · not bookable" tone="warn" /></View> : null}
       </View>
       <Pressable onPress={open} style={{ gap: 6 }} accessibilityRole="button" accessibilityLabel={`Open ${card.property_name}`}>
         <View style={styles.titleRow}>
           <Text v="h4" style={{ flex: 1, fontSize: 18, lineHeight: 24 }} numberOfLines={1}>{card.property_name}</Text>
-          {card.rating_count > 0 ? (
+          {card.is_demo ? <Badge label="Sample" tone="warn" /> : card.rating_count > 0 ? (
             <View style={styles.rating} accessibilityLabel={`Rated ${card.rating_avg} out of 5 by ${card.rating_count} guests`}>
               <Icon name="star" size={14} color={colors.gold} fill={colors.gold} />
               <Text v="smallStrong">{Number(card.rating_avg).toFixed(1)}</Text>
@@ -47,6 +48,7 @@ export function RoomCard({ card, params }: { card: RoomCardT; params?: Record<st
 const styles = StyleSheet.create({
   photo: { aspectRatio: 4 / 3, borderRadius: radii.lg, overflow: "hidden", backgroundColor: colors.mist },
   save: { position: "absolute", top: 10, right: 10 },
+  sample: { position: "absolute", top: 10, left: 10 },
   count: { position: "absolute", bottom: 10, left: 10, backgroundColor: "rgba(23,35,28,0.7)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.pill },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   rating: { flexDirection: "row", alignItems: "center", gap: 3 },

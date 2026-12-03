@@ -98,7 +98,7 @@ export default function Search() {
       <Text v="small" color={colors.muted}>These places exist but nobody has claimed them, so we cannot show verified amenities or take bookings.</Text>
       {data.unclaimed.map((u) => (
         <Card key={u.id} onPress={() => router.push({ pathname: "/place/[slug]", params: { slug: u.slug } })} accessibilityLabel={`${u.name}, not claimed yet`} style={{ gap: 6 }}>
-          <Badge label="Not claimed yet" tone="warn" />
+          <View style={{ flexDirection: "row", gap: 6 }}><Badge label="Not claimed yet" tone="warn" />{u.is_demo ? <Badge label="Sample" /> : null}</View>
           <Text v="h4">{u.name}</Text>
           <Text v="small" color={colors.muted}>{u.area_name}{u.area_hint ? ` · ${u.area_hint}` : ""}</Text>
         </Card>

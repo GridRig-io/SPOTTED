@@ -50,10 +50,10 @@ export function Empty({ icon = "search", title, children }: { icon?: string; tit
   );
 }
 
-export function UnclaimedCard({ p }: { p: { name: string; slug: string; area_name: string; area_hint: string | null } }) {
+export function UnclaimedCard({ p }: { p: { name: string; slug: string; area_name: string; area_hint: string | null; is_demo?: boolean } }) {
   return (
     <Link href={`/place/${p.slug}`} className="unclaimed">
-      <span className="badge badge-warn" style={{ alignSelf: "flex-start" }}>Not claimed yet</span>
+      <span className="row gap-2"><span className="badge badge-warn">Not claimed yet</span>{p.is_demo ? <span className="badge">Sample</span> : null}</span>
       <h4>{p.name}</h4>
       <p className="small muted">{p.area_name}{p.area_hint ? ` · ${p.area_hint}` : ""}</p>
       <p className="small">We found this place but the owner has not joined Spotted, so it cannot be booked here yet.</p>

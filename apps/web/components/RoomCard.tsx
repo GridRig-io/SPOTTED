@@ -35,11 +35,12 @@ export function RoomCard({ card, query = "", checkIn, checkOut, distance }: { ca
         </Link>
         <SaveButton propertyId={card.property_id} />
         {card.photo_count > 1 ? <span className="count">{card.photo_count} photos</span> : null}
+        {card.is_demo ? <span className="sample-tag">Sample listing · not bookable</span> : null}
       </div>
       <Link href={href} className="stack gap-2">
         <div className="rc-title">
           <h3 style={{ fontSize: 18, lineHeight: "24px" }}>{card.property_name}</h3>
-          {card.rating_count > 0 ? (
+          {card.is_demo ? <span className="badge badge-warn">Sample</span> : card.rating_count > 0 ? (
             <span className="row gap-1 small bold" aria-label={`Rated ${card.rating_avg} out of 5 by ${card.rating_count} guests`}>
               <Icon name="star" size={14} fill="var(--c-gold)" color="var(--c-gold)" /> {Number(card.rating_avg).toFixed(1)} <span className="muted" style={{ fontWeight: 400 }}>({card.rating_count})</span>
             </span>

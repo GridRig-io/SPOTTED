@@ -89,10 +89,11 @@ export default function PlaceScreen() {
 
         <View style={styles.body}>
           <View style={{ gap: 6 }}>
+            {property.is_demo ? <Alert tone="info">Sample listing: an example Spotted made to show how the app works. It cannot be booked.</Alert> : null}
             <Text v="h1" accessibilityRole="header">{property.name}</Text>
             <View style={styles.meta}>
               <Text v="small" color={colors.muted}>{PROPERTY_KIND_LABEL[property.kind]}</Text>
-              {property.rating_count > 0
+              {property.is_demo ? <Badge label="Sample listing" tone="warn" /> : property.rating_count > 0
                 ? <><Text v="small" color={colors.muted}>·</Text><Icon name="star" size={14} color={colors.gold} fill={colors.gold} /><Text v="smallStrong">{Number(property.rating_avg).toFixed(1)} ({property.rating_count})</Text></>
                 : <Badge label="New" />}
             </View>
@@ -172,12 +173,13 @@ export default function PlaceScreen() {
 
       <SafeAreaView edges={["bottom"]} style={styles.bar}>
         <View style={styles.barRow}>
-          <Pressable onPress={() => setSheet(true)} accessibilityRole="button" style={{ flex: 1 }}>
+          <Pressable onPress={() => { if (!property.is_demo) setSheet(true); }} accessibilityRole="button" style={{ flex: 1 }}>
             {nights ? <Text><Text v="h3">{formatNaira(stayTotal(room, nights))}</Text> <Text v="small" color={colors.muted}>for {plural(nights, "night")}</Text></Text>
               : <Text><Text v="h3">{formatNaira(room.price_per_night)}</Text> <Text v="small" color={colors.muted}>a night</Text></Text>}
             <Text v="caption" color={cancel.free ? colors.forest : colors.muted}>{cancel.text}</Text>
           </Pressable>
-          <Button kind="accent" small title={sel.checkIn && sel.checkOut ? "Reserve" : "Check dates"} onPress={() => setSheet(true)} style={{ paddingHorizontal: 24 }} />
+          {property.is_demo ? <Badge label="Sample · not bookable" tone="warn" />
+            : <Button kind="accent" small title={sel.checkIn && sel.checkOut ? "Reserve" : "Check dates"} onPress={() => setSheet(true)} style={{ paddingHorizontal: 24 }} />}
         </View>
       </SafeAreaView>
 

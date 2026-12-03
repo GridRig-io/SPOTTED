@@ -63,7 +63,7 @@ export async function getRoomsOfProperty(db: Db, propertyId: string): Promise<Ro
 
 export async function getProperty(db: Db, idOrSlug: string): Promise<PropertyDetail | null> {
   const isId = /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(idOrSlug);
-  const sel = "id, name, slug, kind, description, house_rules, area_hint, lat, lng, status, check_in_from, check_out_by, rating_avg, rating_count, subdomain, cancellation_policy, area:areas(name, slug, state:states(slug, short_name))";
+  const sel = "id, name, slug, kind, description, house_rules, area_hint, lat, lng, status, check_in_from, check_out_by, rating_avg, rating_count, subdomain, cancellation_policy, is_demo, area:areas(name, slug, state:states(slug, short_name))";
   const { data, error } = await db.from("properties").select(sel).eq(isId ? "id" : "slug", idOrSlug).maybeSingle();
   if (error) fail(error);
   return (data as unknown as PropertyDetail) ?? null;
