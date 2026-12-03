@@ -53,11 +53,11 @@ export function FilterBar({ filters, near }: { filters: SearchFilters; near?: Ne
 
   return (
     <>
-      <div className="row gap-2" style={{ alignItems: "center" }}>
-        <button className="chip" type="button" onClick={() => { setDraft(filters); setOpen(true); }} aria-haspopup="dialog">
+      <div className="filter-bar">
+        <button className="chip filter-open" type="button" onClick={() => { setDraft(filters); setOpen(true); }} aria-haspopup="dialog">
           <Icon name="sliders-horizontal" size={18} /> Filters{n ? ` · ${n}` : ""}
         </button>
-        <div className="hscroll grow" aria-label="Quick amenity filters">
+        <div className="hscroll filter-chips" aria-label="Quick amenity filters">
           {quick.map((k) => {
             const a = AMENITIES.find((x) => x.key === k)!;
             const on = filters.amenities?.includes(k) ?? false;
@@ -68,9 +68,12 @@ export function FilterBar({ filters, near }: { filters: SearchFilters; near?: Ne
             );
           })}
         </div>
-        <select className="select sort-select" aria-label="Sort results" value={filters.sort === "nearest" && !near ? "recommended" : filters.sort ?? "recommended"} onChange={(e) => sortBy(e.target.value as SortKey)} disabled={locating}>
-          {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => <option key={k} value={k}>{SORT_LABEL[k]}</option>)}
-        </select>
+        <label className="sort-wrap">
+          <span className="small muted">Sort</span>
+          <select className="select sort-select" aria-label="Sort results" value={filters.sort === "nearest" && !near ? "recommended" : filters.sort ?? "recommended"} onChange={(e) => sortBy(e.target.value as SortKey)} disabled={locating}>
+            {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => <option key={k} value={k}>{SORT_LABEL[k]}</option>)}
+          </select>
+        </label>
       </div>
       {locating ? <p className="small muted" role="status">Finding where you are…</p> : null}
       {locErr ? <p className="notice" role="alert">{locErr}</p> : null}

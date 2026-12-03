@@ -138,6 +138,18 @@ img { max-width: 100%; }
 .seg-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--c-muted); }
 .seg-btn[aria-selected="true"] { background: var(--c-forest); color: var(--c-cream); }
 .sort-select { width: auto; min-height: 40px; border-radius: 999px; flex: none; }
+/* Search filter row. Phones: Filters + scrollable quick chips on one line, sort on its own line below.
+   Wider screens: everything on one line, with the chips taking the free space. */
+.filter-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 8px; align-items: center; }
+.filter-bar .filter-open { flex: none; }
+.filter-chips { min-width: 0; padding-right: 24px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.filter-chips .chip { flex: none; }
+.sort-wrap { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.sort-wrap .sort-select { min-height: 36px; font-size: 14px; max-width: 220px; }
+@media (min-width: 768px) {
+  .filter-bar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .sort-wrap { grid-column: auto; }
+}
 
 /* sheet (v2: header / scroll body / sticky footer) */
 .sheet-flex { display: flex; flex-direction: column; padding: 0; max-height: 92dvh; overflow: hidden; }
