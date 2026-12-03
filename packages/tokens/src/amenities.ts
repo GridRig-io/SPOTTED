@@ -1,7 +1,7 @@
-// The amenity standard: 22 fixed items, 3 states, no grey areas.
+// The amenity standard: 22 fixed items, 4 states, no grey areas. "Not disclosed yet" is stated plainly, never hidden.
 // A room cannot be published until every item has an answer. Same list drives the database seed, the web and the app.
 
-export type AmenityState = "included" | "paid" | "not_offered";
+export type AmenityState = "included" | "paid" | "not_offered" | "not_disclosed";
 export type Evidence = "declared" | "checked" | "guests";
 export type AmenityScope = "shared" | "room"; // shared = whole property, room = this room only
 export type SpecKind = "hours" | "mbps" | "count" | "text" | null;
@@ -74,6 +74,7 @@ export const STATE_LABEL: Record<AmenityState, string> = {
   included: "Included",
   paid: "Extra cost",
   not_offered: "Not offered",
+  not_disclosed: "Not disclosed yet",
 };
 export const EVIDENCE_LABEL: Record<Evidence, string> = {
   declared: "Declared by host",
@@ -120,19 +121,21 @@ export function describeAmenity(def: AmenityDef, a: AmenityAnswer | undefined): 
 export function glanceFor(map: AmenityMap): { key: string; label: string; icon: string; value: string }[] {
   const g = (k: string) => map[k];
   const inc = (k: string) => g(k)?.state === "included";
+  const und = (k: string) => g(k)?.state === "not_disclosed";
   const power = inc("grid_power")
     ? `Grid${g("grid_power")?.spec_value ? ` ${g("grid_power")!.spec_value} h` : ""}${inc("backup_power") ? " + backup" : ""}`
-    : inc("backup_power") ? "Backup power only" : "No reliable power listed";
+    : inc("backup_power") ? "Backup power only" : und("grid_power") ? "Not disclosed yet" : "No reliable power listed";
   const water = inc("running_water")
     ? `${nz(g("running_water")?.note) ?? "Running water"}${inc("hot_water") ? ", hot water" : ""}`
-    : "No running water";
-  const wifi = inc("wifi") ? (g("wifi")?.spec_value ? `${g("wifi")!.spec_value} Mbps tested` : "Included") : g("wifi")?.state === "paid" ? "Extra cost" : "No wifi";
+    : und("running_water") ? "Not disclosed yet" : "No running water";
+  const wifi = inc("wifi") ? (g("wifi")?.spec_value ? `${g("wifi")!.spec_value} Mbps tested` : "Included") : g("wifi")?.state === "paid" ? "Extra cost" : und("wifi") ? "Not disclosed yet" : "No wifi";
   const sec = [inc("gate") && "Gate", inc("guard") && "Guard", inc("cctv") && "CCTV"].filter(Boolean).join(", ");
+  const secUnd = ["gate", "guard", "cctv"].some(und);
   return [
     { key: "power", label: "Power", icon: "zap", value: power },
     { key: "water", label: "Water", icon: "droplets", value: water },
     { key: "wifi", label: "Wifi", icon: "wifi", value: wifi },
-    { key: "security", label: "Security", icon: "shield-check", value: sec || "No gate, guard or CCTV" },
+    { key: "security", label: "Security", icon: "shield-check", value: sec || (secUnd ? "Not disclosed yet" : "No gate, guard or CCTV") },
   ];
 }
 

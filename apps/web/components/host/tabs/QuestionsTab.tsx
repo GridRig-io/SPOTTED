@@ -77,14 +77,14 @@ function Scope({ defs, answers, save, onNext }: { defs: AmenityDef[]; answers: H
                     <span className="row gap-2" style={{ alignItems: "flex-start" }}><Icon name={a.icon} size={20} /><b>{a.label}</b></span>
                     <div className="stack gap-2">
                       <div className="tri" role="radiogroup" aria-label={a.label}>
-                        {(["included", "paid", "not_offered"] as AmenityState[]).map((s) => <button key={s} type="button" role="radio" aria-checked={v.state === s} className={s} onClick={() => set(a.key, { state: s })}>{STATE_LABEL[s]}</button>)}
+                        {(["included", "paid", "not_offered", "not_disclosed"] as AmenityState[]).map((s) => <button key={s} type="button" role="radio" aria-checked={v.state === s} className={s} onClick={() => set(a.key, { state: s })}>{STATE_LABEL[s]}</button>)}
                       </div>
                       {v.state === "paid" ? <input className="input" inputMode="numeric" aria-label={`${a.label} cost in naira`} placeholder="How much? ₦" value={v.cost} onChange={(e) => set(a.key, { cost: e.target.value.replace(/\D/g, "") })} /> : null}
-                      {v.state && v.state !== "not_offered" && a.spec ? (
+                      {v.state && v.state !== "not_offered" && v.state !== "not_disclosed" && a.spec ? (
                         <input className="input" inputMode={a.spec === "text" ? "text" : "numeric"} aria-label={a.specLabel ?? a.label} placeholder={a.specLabel ?? ""} value={v.spec}
                           onChange={(e) => set(a.key, { spec: a.spec === "text" ? e.target.value.slice(0, 120) : e.target.value.replace(/[^\d]/g, "") })} />
                       ) : null}
-                      {v.state && v.state !== "not_offered" && a.spec !== "text" ? <input className="input" aria-label={`${a.label} note`} placeholder="Short note (optional)" value={v.note} onChange={(e) => set(a.key, { note: e.target.value.slice(0, 120) })} /> : null}
+                      {v.state && v.state !== "not_offered" && v.state !== "not_disclosed" && a.spec !== "text" ? <input className="input" aria-label={`${a.label} note`} placeholder="Short note (optional)" value={v.note} onChange={(e) => set(a.key, { note: e.target.value.slice(0, 120) })} /> : null}
                     </div>
                   </div>
                 );

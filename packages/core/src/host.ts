@@ -67,7 +67,7 @@ export interface HostRoom {
   price_per_night: number; cleaning_fee: number; min_nights: number; max_nights: number; status: "draft" | "published" | "hidden";
 }
 
-export interface HostPhoto { id: string; property_id: string; room_id: string | null; url: string | null; scene: string | null; position: number }
+export interface HostPhoto { id: string; property_id: string; room_id: string | null; url: string | null; scene: string | null; position: number; media_type?: "image" | "video" }
 
 export interface HostAnswer {
   amenity_key: string; room_id: string | null; state: AmenityState; spec_value: number | null; note: string | null; extra_cost_ngn: number | null;
@@ -93,7 +93,7 @@ export async function getListing(db: Db, id: string): Promise<ListingBundle | nu
   const [priv, rooms, photos, answers, blocks] = await Promise.all([
     db.from("property_private").select("*").eq("property_id", id).maybeSingle(),
     db.from("rooms").select("id, property_id, name, kind, description, max_guests, beds, bathrooms, price_per_night, cleaning_fee, min_nights, max_nights, status").eq("property_id", id).order("created_at"),
-    db.from("room_photos").select("id, property_id, room_id, url, scene, position").eq("property_id", id).order("position"),
+    db.from("room_photos").select("id, property_id, room_id, url, scene, position, media_type").eq("property_id", id).order("position"),
     db.from("amenity_answers").select("amenity_key, room_id, state, spec_value, note, extra_cost_ngn").eq("property_id", id),
     db.from("room_blocks").select("id, room_id, property_id, start_date, end_date, note").eq("property_id", id).order("start_date"),
   ]);
@@ -166,17 +166,24 @@ export async function saveAnswers(db: Db, propertyId: string, roomId: string | n
 
 // ───────── photos ─────────
 export const PHOTO_BUCKET = "room-photos";
-export const MIN_PHOTOS = 5;
+export const MIN_PHOTOS = 5; // photos and videos both count
+/** Largest file the bucket accepts (matches storage.buckets.file_size_limit). */
+export const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
+export const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
 
-/** Uploads one photo to storage and records it against a room. The image should already be resized on the device. */
+/** Uploads one photo or short video (5 MB max) and records it against a room. Photos should already be resized on the device. */
 export async function uploadRoomPhoto(db: Db, propertyId: string, roomId: string, body: Blob | ArrayBuffer, contentType: string, position: number): Promise<HostPhoto> {
   const me = await uid(db);
-  const ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
+  const isVideo = VIDEO_TYPES.includes(contentType);
+  const size = body instanceof Blob ? body.size : body.byteLength;
+  if (size > MAX_MEDIA_BYTES) throw new SpottedError(isVideo ? "That video is over 5 MB. Trim it or send a shorter clip." : "That photo is over 5 MB. Try a smaller one.");
+  const ext = isVideo ? (contentType === "video/quicktime" ? "mov" : contentType === "video/webm" ? "webm" : "mp4")
+    : contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
   const path = `${me}/${propertyId}/${newId()}.${ext}`;
   const up = await db.storage.from(PHOTO_BUCKET).upload(path, body, { contentType, upsert: false, cacheControl: "31536000" });
-  if (up.error) throw new SpottedError(/size|large/i.test(up.error.message) ? "That photo is too large. Try a smaller one." : up.error.message);
+  if (up.error) throw new SpottedError(/size|large/i.test(up.error.message) ? `That ${isVideo ? "video" : "photo"} is over 5 MB. Try a smaller one.` : up.error.message);
   const url = db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
-  const row: HostPhoto = { id: newId(), property_id: propertyId, room_id: roomId, url, scene: null, position };
+  const row: HostPhoto = { id: newId(), property_id: propertyId, room_id: roomId, url, scene: null, position, media_type: isVideo ? "video" : "image" };
   const { error } = await db.from("room_photos").insert(row);
   if (error) fail(error);
   return row;

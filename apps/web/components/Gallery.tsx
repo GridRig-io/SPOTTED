@@ -60,7 +60,7 @@ function Viewer({ photos, seed, name, start, onClose }: { photos: (PhotoT | null
         <button type="button" className="icon-btn on-dark" onClick={onClose} aria-label="Close photos" autoFocus><Icon name="x" size={22} /></button>
       </div>
       <div className="viewer-track" ref={track} onScroll={(e) => { const el = e.currentTarget; setI(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); }}>
-        {photos.map((p, n) => <div key={n} className="viewer-slide"><Photo photo={p} seed={seed} index={n} alt={`${name}, photo ${n + 1}`} /></div>)}
+        {photos.map((p, n) => <div key={n} className="viewer-slide"><Photo photo={p} seed={seed} index={n} alt={`${name}, photo ${n + 1}`} controls /></div>)}
       </div>
       <button type="button" className="viewer-nav prev icon-btn on-dark" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous photo"><Icon name="chevron-left" size={26} /></button>
       <button type="button" className="viewer-nav next icon-btn on-dark" onClick={() => go(i + 1)} disabled={i === photos.length - 1} aria-label="Next photo"><Icon name="chevron-right" size={26} /></button>

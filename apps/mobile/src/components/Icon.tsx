@@ -2,14 +2,14 @@ import {
   ArrowUpDown, BadgeCheck, BatteryCharging, Bath, Bed, Briefcase, Calendar, Car, Cctv, Check, ChevronDown, ChevronLeft, ChevronRight,
   CigaretteOff, CircleHelp, Clock, Copy, DoorClosed, Droplets, Fan, Flame, Heart, House, Info, KeyRound, Lock, LogOut, Luggage, MapPin,
   Menu, MessageCircle, Microwave, Minus, PartyPopper, PawPrint, Plus, Refrigerator, Search, ShieldCheck, SlidersHorizontal, Snowflake,
-  Star, ThermometerSun, TriangleAlert, Tv, User, Users, Utensils, WashingMachine, Wifi, X, Zap, Image as ImageIcon, Share2, Navigation, LocateFixed, Map as MapIcon, Upload, Trash2, Pencil, Eye, CalendarX, LayoutDashboard, CircleCheck, Circle, Clock3, Ban, ExternalLink, Phone, Landmark, Hourglass,
+  Star, ThermometerSun, TriangleAlert, Tv, User, Users, Utensils, WashingMachine, Wifi, X, Zap, Image as ImageIcon, Share2, Navigation, LocateFixed, Map as MapIcon, Upload, Trash2, Pencil, Eye, CalendarX, LayoutDashboard, CircleCheck, Circle, Clock3, Ban, ExternalLink, Phone, Landmark, Hourglass, Play,
   type LucideIcon,
 } from "lucide-react-native";
 import { colors } from "@/theme";
 
 // Identical names to the website's registry, so an icon key from the database draws the same icon everywhere.
 export const ICONS: Record<string, LucideIcon> = {
-  "arrow-up-down": ArrowUpDown, "badge-check": BadgeCheck, "battery-charging": BatteryCharging, bath: Bath, bed: Bed, briefcase: Briefcase,
+  "arrow-up-down": ArrowUpDown, "badge-check": BadgeCheck, play: Play, "battery-charging": BatteryCharging, bath: Bath, bed: Bed, briefcase: Briefcase,
   calendar: Calendar, car: Car, cctv: Cctv, check: Check, "chevron-down": ChevronDown, "chevron-left": ChevronLeft, "chevron-right": ChevronRight,
   "cigarette-off": CigaretteOff, "circle-help": CircleHelp, clock: Clock, copy: Copy, "door-closed": DoorClosed, droplets: Droplets, fan: Fan,
   flame: Flame, heart: Heart, house: House, info: Info, "key-round": KeyRound, lock: Lock, "log-out": LogOut, luggage: Luggage, "map-pin": MapPin,

@@ -77,9 +77,9 @@ export async function listUnclaimed(db: Db, areaSlug?: string): Promise<Unclaime
   return (data ?? []) as UnclaimedPlace[];
 }
 
-/** Every photo of a room, in order. */
+/** Every photo and video of a room, in order. */
 export async function getRoomPhotos(db: Db, roomId: string): Promise<Photo[]> {
-  const { data, error } = await db.from("room_photos").select("url, scene, caption").eq("room_id", roomId).order("position");
+  const { data, error } = await db.from("room_photos").select("url, scene, caption, media_type").eq("room_id", roomId).order("position");
   if (error) fail(error);
   return (data ?? []) as Photo[];
 }

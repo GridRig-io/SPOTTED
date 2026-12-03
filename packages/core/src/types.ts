@@ -7,7 +7,8 @@ export type PaymentProviderName = "paystack" | "flutterwave" | "test";
 export type CancellationPolicy = "flexible" | "moderate" | "strict";
 export type PropertyStatus = "draft" | "pending_review" | "published" | "unclaimed" | "suspended";
 
-export interface Photo { url: string | null; scene: string | null; caption: string | null }
+/** A room photo or short video. Older rows have no media_type and are photos. */
+export interface Photo { url: string | null; scene: string | null; caption: string | null; media_type?: "image" | "video" }
 
 /** One row of v_room_cards: everything a result card or listing header needs. */
 export interface RoomCard {
@@ -94,6 +95,6 @@ export interface BlockedRange { check_in: string; check_out: string }
 
 export interface RoomAmenityRow {
   room_id: string; amenity_key: string; group_key: string; label: string; icon: string; scope: "shared" | "room"; sort: number;
-  state: "included" | "paid" | "not_offered" | null; spec_value: number | null; note: string | null; extra_cost_ngn: number | null;
+  state: "included" | "paid" | "not_offered" | "not_disclosed" | null; spec_value: number | null; note: string | null; extra_cost_ngn: number | null;
   evidence: "declared" | "checked" | "guests" | null;
 }

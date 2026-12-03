@@ -29,3 +29,10 @@ test("glance tiles always say something plain", () => {
   assert.deepEqual(g.map((x) => x.value), ["Grid 20 h + backup", "Borehole, hot water", "40 Mbps tested", "Gate, Guard"]);
   assert.equal(glanceFor({}).every((x) => x.value.length > 0), true);
 });
+test("not disclosed yet: counts as answered and is said plainly", () => {
+  const map: Record<string, any> = {};
+  for (const a of AMENITIES) map[a.key] = { amenity_key: a.key, state: "not_disclosed" };
+  assert.equal(missingAmenities(map).length, 0);
+  assert.equal(describeAmenity(amenityByKey.pets, map.pets).text, "Not disclosed yet");
+  assert.deepEqual(glanceFor(map).map((x) => x.value), ["Not disclosed yet", "Not disclosed yet", "Not disclosed yet", "Not disclosed yet"]);
+});

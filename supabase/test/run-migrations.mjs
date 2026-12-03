@@ -365,4 +365,21 @@ await test("strict policy: late cancellation keeps the payment", async () => {
   });
 }
 
+await test("0008: videos count toward the 5, and 'Not disclosed yet' counts as an answer", async () => {
+  const [{ id: p2 }] = await q(`insert into properties (owner_id, area_id, name, slug, status) values ($1, $2, 'Video Flat', 'video-flat', 'published') returning id`, [owner, area]);
+  const [{ id: r2 }] = await q(`insert into rooms (property_id, name, kind, price_per_night, max_guests) values ($1, 'Whole flat', 'whole_flat', 40000, 2) returning id`, [p2]);
+  for (let i = 0; i < 4; i++) await q(`insert into room_photos (property_id, room_id, url, position) values ($1,$2,$3,$4)`, [p2, r2, `https://img.test/v${i}.jpg`, i]);
+  await q(`insert into room_photos (property_id, room_id, url, position, media_type) values ($1,$2,'https://img.test/tour.mp4',4,'video')`, [p2, r2]);
+  await fails(() => q(`insert into room_photos (property_id, room_id, url, position, media_type) values ($1,$2,'x',9,'gif')`, [p2, r2]));
+  for (const c of await q(`select key, scope from amenity_catalog`)) {
+    await q(`insert into amenity_answers (property_id, room_id, amenity_key, state) values ($1, $2, $3, 'not_disclosed')`, [p2, c.scope === "room" ? r2 : null, c.key]);
+  }
+  await q(`update rooms set status='published' where id=$1`, [r2]);
+  const [card] = await q(`select photos from v_room_cards where room_id=$1`, [r2]);
+  assert.equal(card.photos[0].media_type, "image");
+  assert.equal(card.photos[4].media_type, "video");
+  await q(`update rooms set status='draft' where id=$1`, [r2]);
+  await q(`update properties set status='draft' where id=$1`, [p2]);
+});
+
 console.log(`\n${passed} checks passed${process.exitCode ? ", some FAILED" : ""}`);

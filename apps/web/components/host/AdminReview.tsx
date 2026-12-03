@@ -60,7 +60,7 @@ function Check({ id, onDone }: { id: string; onDone: () => Promise<void> }) {
           <div key={r.id} className="stack gap-2">
             <b>{r.name} · ₦{r.price_per_night.toLocaleString("en-NG")} · {ph.length} photos · {b.answers.filter((a) => a.room_id === r.id || a.room_id === null).length}/{AMENITY_COUNT} answers</b>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="photo-grid">{ph.map((p) => <div key={p.id} className="photo-tile">{p.url ? <img src={p.url} alt="" /> : null}</div>)}</div>
+            <div className="photo-grid">{ph.map((p) => <div key={p.id} className="photo-tile">{p.url && p.media_type === "video" ? <video src={`${p.url}#t=0.1`} muted playsInline preload="metadata" controls /> : p.url ? <img src={p.url} alt="" /> : null}</div>)}</div>
           </div>
         );
       })}

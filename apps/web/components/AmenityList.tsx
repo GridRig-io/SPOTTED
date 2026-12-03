@@ -36,12 +36,12 @@ export function GlanceTiles({ rows }: { rows: RoomAmenityRow[] }) {
   );
 }
 
-/** All 22 answers, grouped. Each line is Included, Extra cost or Not offered. */
+/** All 22 answers, grouped. Each line is Included, Extra cost, Not offered or Not disclosed yet. */
 export function AmenityList({ rows }: { rows: RoomAmenityRow[] }) {
   return (
     <div className="stack">
       <p className="small muted" style={{ marginBottom: 8 }}>
-        Every line is <b>Included</b>, <b>Extra cost</b> or <b>Not offered</b>. A <Icon name="badge-check" size={14} color="var(--c-forest)" /> means Spotted checked it or past guests confirmed it. Anything without it is the host&apos;s own word.
+        Every line is <b>Included</b>, <b>Extra cost</b>, <b>Not offered</b> or <b>Not disclosed yet</b> (the host has not told us). A <Icon name="badge-check" size={14} color="var(--c-forest)" /> means Spotted checked it or past guests confirmed it. Anything without it is the host&apos;s own word.
       </p>
       <div className="cols-2">
         {AMENITY_GROUPS.map((g) => {
@@ -74,13 +74,14 @@ export function AmenityList({ rows }: { rows: RoomAmenityRow[] }) {
 }
 
 /**
- * The short version: what costs extra and what is not offered, in one or two lines.
- * Everything not listed here is included, and the full 22 sit one tap away, so nothing is ever left grey.
+ * The short version: what costs extra, what is not offered and what the host has not disclosed yet.
+ * Everything else is included, and the full 22 sit one tap away, so nothing is ever left grey.
  */
 export function AmenityExceptions({ rows }: { rows: RoomAmenityRow[] }) {
   const paid = rows.filter((r) => r.state === "paid");
   const off = rows.filter((r) => (r.state ?? "not_offered") === "not_offered");
-  const included = rows.length - paid.length - off.length;
+  const undisclosed = rows.filter((r) => r.state === "not_disclosed");
+  const included = rows.filter((r) => r.state === "included").length;
   return (
     <div className="exceptions">
       <p className="row gap-2"><Icon name="circle-check" size={18} color="var(--c-forest)" /><span><b>{included} of {rows.length}</b> included in the price</span></p>
@@ -91,6 +92,10 @@ export function AmenityExceptions({ rows }: { rows: RoomAmenityRow[] }) {
       {off.length ? (
         <p className="row gap-2" style={{ alignItems: "flex-start" }}><Icon name="ban" size={18} color="var(--c-muted)" />
           <span><b>Not offered:</b> {off.map((r) => r.label).join(", ")}</span></p>
+      ) : null}
+      {undisclosed.length ? (
+        <p className="row gap-2" style={{ alignItems: "flex-start" }}><Icon name="circle-help" size={18} color="var(--c-muted)" />
+          <span><b>Not disclosed yet:</b> {undisclosed.map((r) => r.label).join(", ")}. Ask the host before you book if these matter to you.</span></p>
       ) : null}
     </div>
   );
